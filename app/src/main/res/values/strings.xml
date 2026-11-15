@@ -24,7 +24,7 @@
           {type} - Build type
           {incr} - Incremental version
     -->
-    <string name="updater_server_url" translatable="false">https://example.com/api/v2/devices/{device}/builds?incr={incr}</string>
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/CaesiumOS/OTA/refs/heads/main/devices/next/{device}.json</string>
 
     <!-- Used to list the merged changes of an update. {device} is replaced with the device name. -->
     <string name="changes_api_url" translatable="false">https://example.com/api/v2/changes</string>
