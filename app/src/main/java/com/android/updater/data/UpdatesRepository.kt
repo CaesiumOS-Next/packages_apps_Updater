@@ -137,20 +137,14 @@ class UpdatesRepository(
         val ranges = delta.otaPropertyFiles?.parsePackageFileRanges() ?: return false
         val fetcher = SingleRangeHttpFetcher(delta.url)
         return try {
-            if (DeviceInfoUtils.isABDevice) {
-                val range = ranges[Constants.AB_PAYLOAD_METADATA_PATH] ?: return false
-                val metadata = File(Utils.getDownloadPath(context), "${delta.sha256}.metadata")
-                try {
-                    metadata.writeBytes(fetcher.download(range.offset, range.size))
-                    metadata.setReadable(true, false)
-                    UpdateEngine().verifyPayloadMetadata(metadata.path)
-                } finally {
-                    metadata.delete()
-                }
-            } else {
-                val range = ranges[Constants.OTA_METADATA_PB_PATH] ?: return false
-                val metadata = OtaMetadata.parseFrom(fetcher.download(range.offset, range.size))
-                Build.FINGERPRINT in metadata.precondition.build
+            val range = ranges[Constants.AB_PAYLOAD_METADATA_PATH] ?: return false
+            val metadata = File(Utils.getDownloadPath(context), "${delta.sha256}.metadata")
+            try {
+                metadata.writeBytes(fetcher.download(range.offset, range.size))
+                metadata.setReadable(true, false)
+                UpdateEngine().verifyPayloadMetadata(metadata.path)
+            } finally {
+                metadata.delete()
             }
         } catch (e: Exception) {
             Log.w(TAG, "${delta.filename} can't be applied to this build", e)

@@ -11,7 +11,6 @@ import com.android.settingslib.DeviceInfoUtils as SettingsLibDeviceInfoUtils
 
 object DeviceInfoUtils : SettingsLibDeviceInfoUtils() {
 
-    private const val PROP_AB_DEVICE = "ro.build.ab_update"
     private const val PROP_ALLOW_MAJOR_UPGRADES = "updater.allow_major_upgrades"
     private const val PROP_BUILD_DATE = "ro.build.date.utc"
     private const val PROP_BUILD_VERSION = "ro.build.display.id"
@@ -43,7 +42,7 @@ object DeviceInfoUtils : SettingsLibDeviceInfoUtils() {
     val device: String = SystemProperties.get(PROP_NEXT_DEVICE, SystemProperties.get(PROP_DEVICE, Build.DEVICE))
 
     @JvmStatic
-    val isABDevice: Boolean = SystemProperties.getBoolean(PROP_AB_DEVICE, false)
+    val isABDevice: Boolean = true
 
     @JvmStatic
     val releaseType: String = SystemProperties.get(PROP_RELEASE_TYPE, Build.TYPE)

@@ -8,10 +8,8 @@ package com.android.updater.preferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,9 +25,7 @@ import com.android.updater.R
 import com.android.updater.UpdaterApplication
 import com.android.updater.data.CheckInterval
 import com.android.updater.data.UserPreferencesRepository
-import com.android.updater.deviceinfo.DeviceInfoUtils
 import com.android.updater.util.BatteryMonitor
-import java.io.File
 
 @Composable
 fun PreferencesScreen() {
@@ -37,10 +33,8 @@ fun PreferencesScreen() {
     val application = remember(context) { context.applicationContext as UpdaterApplication }
     val repository = application.userPreferencesRepository
     val batteryMonitor = application.batteryMonitor
-    val isABDevice = remember { DeviceInfoUtils.isABDevice }
-    val showRecoveryUpdate = remember { installRecoveryScriptExists() }
     RegularScaffold(title = stringResource(R.string.display_name)) {
-        PreferencesContent(repository, batteryMonitor, isABDevice, showRecoveryUpdate)
+        PreferencesContent(repository, batteryMonitor)
     }
 }
 
@@ -48,30 +42,24 @@ fun PreferencesScreen() {
 private fun PreferencesContent(
     repository: UserPreferencesRepository,
     batteryMonitor: BatteryMonitor,
-    isABDevice: Boolean,
-    showRecoveryUpdate: Boolean,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val abPerfMode by repository.abPerfModeFlow.collectAsStateWithLifecycle(false)
     val batteryState by batteryMonitor.batteryState.collectAsStateWithLifecycle(
         batteryMonitor.currentBatteryState
     )
-    val autoDelete by repository.autoDeleteFlow.collectAsStateWithLifecycle(true)
     val streamUpdates by repository.streamUpdatesFlow.collectAsStateWithLifecycle(true)
     val checkInterval by repository.checkIntervalFlow.collectAsStateWithLifecycle(CheckInterval.default)
     val meteredNetworkWarning by repository.meteredNetworkWarningFlow.collectAsStateWithLifecycle(
         true
     )
     val periodicCheckEnabled by repository.periodicCheckEnabledFlow.collectAsStateWithLifecycle(true)
-    var recoveryUpdateEnabled by remember { mutableStateOf(repository.getRecoveryUpdateEnabled()) }
 
     val autoUpdatesCheckSummary = stringResource(R.string.menu_auto_updates_check_summary)
-    val autoDeleteUpdatesSummary = stringResource(R.string.menu_auto_delete_updates_summary)
     val streamUpdatesSummary = stringResource(R.string.menu_stream_updates_summary)
     val meteredNetworkWarningSummary = stringResource(R.string.menu_metered_network_warning_summary)
     val abPerfModeSummary = stringResource(R.string.menu_ab_perf_mode_summary)
     val abPerfModeChargingSummary = stringResource(R.string.menu_ab_perf_mode_summary_charging)
-    val updateRecoverySummary = stringResource(R.string.menu_update_recovery_summary)
     val selectedCheckInterval = remember(checkInterval) {
         object : IntState {
             override val intValue = checkInterval.ordinal
@@ -114,25 +102,14 @@ private fun PreferencesContent(
     }
 
     Category(title = stringResource(R.string.pref_category_download_install)) {
-        if (isABDevice) {
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = stringResource(R.string.menu_stream_updates)
-                override val summary = { streamUpdatesSummary }
-                override val checked = { streamUpdates }
-                override val onCheckedChange: (Boolean) -> Unit = { value ->
-                    coroutineScope.launch { repository.setStreamUpdates(value) }
-                }
-            })
-        } else {
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = stringResource(R.string.menu_auto_delete_updates)
-                override val summary = { autoDeleteUpdatesSummary }
-                override val checked = { autoDelete }
-                override val onCheckedChange: (Boolean) -> Unit = { value ->
-                    coroutineScope.launch { repository.setAutoDelete(value) }
-                }
-            })
-        }
+        SwitchPreference(object : SwitchPreferenceModel {
+            override val title = stringResource(R.string.menu_stream_updates)
+            override val summary = { streamUpdatesSummary }
+            override val checked = { streamUpdates }
+            override val onCheckedChange: (Boolean) -> Unit = { value ->
+                coroutineScope.launch { repository.setStreamUpdates(value) }
+            }
+        })
 
         SwitchPreference(object : SwitchPreferenceModel {
             override val title = stringResource(R.string.menu_metered_network_warning)
@@ -143,36 +120,20 @@ private fun PreferencesContent(
             }
         })
 
-        if (isABDevice) {
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = stringResource(R.string.menu_ab_perf_mode)
-                override val summary = {
-                    if (batteryState.isAcCharging) {
-                        abPerfModeChargingSummary
-                    } else {
-                        abPerfModeSummary
-                    }
+        SwitchPreference(object : SwitchPreferenceModel {
+            override val title = stringResource(R.string.menu_ab_perf_mode)
+            override val summary = {
+                if (batteryState.isAcCharging) {
+                    abPerfModeChargingSummary
+                } else {
+                    abPerfModeSummary
                 }
-                override val changeable = { !batteryState.isAcCharging }
-                override val checked = { batteryState.isAcCharging || abPerfMode }
-                override val onCheckedChange: (Boolean) -> Unit = { value ->
-                    coroutineScope.launch { repository.setAbPerfMode(value) }
-                }
-            })
-        }
-
-        if (showRecoveryUpdate) {
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = stringResource(R.string.menu_update_recovery)
-                override val summary = { updateRecoverySummary }
-                override val checked = { recoveryUpdateEnabled }
-                override val onCheckedChange: (Boolean) -> Unit = { value ->
-                    recoveryUpdateEnabled = value
-                    repository.setRecoveryUpdateEnabled(value)
-                }
-            })
-        }
+            }
+            override val changeable = { !batteryState.isAcCharging }
+            override val checked = { batteryState.isAcCharging || abPerfMode }
+            override val onCheckedChange: (Boolean) -> Unit = { value ->
+                coroutineScope.launch { repository.setAbPerfMode(value) }
+            }
+        })
     }
 }
-
-private fun installRecoveryScriptExists() = File("/vendor/bin/install-recovery.sh").exists()

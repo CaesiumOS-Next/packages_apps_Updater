@@ -239,11 +239,7 @@ class UpdateActionHandler(
     }
 
     private fun showInstallConfirmation(update: Update) {
-        val messageRes = if (DeviceInfoUtils.isABDevice) {
-            R.string.apply_update_dialog_message_ab
-        } else {
-            R.string.apply_update_dialog_message
-        }
+        val messageRes = R.string.apply_update_dialog_message_ab
         val buildDate = StringUtil.getDateLocalizedUTC(
             activity,
             FormatStyle.MEDIUM,

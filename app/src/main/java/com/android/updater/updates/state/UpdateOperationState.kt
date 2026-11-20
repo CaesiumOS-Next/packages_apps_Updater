@@ -10,7 +10,6 @@ import com.android.updater.R
 import com.android.updater.controller.UpdaterController
 import com.android.updater.data.Update
 import com.android.updater.data.UpdateStatus
-import com.android.updater.deviceinfo.DeviceInfoUtils
 import com.android.updater.util.InstallUtils
 
 enum class UpdateOperationPhase(
@@ -23,7 +22,6 @@ enum class UpdateOperationPhase(
     VERIFYING(R.string.list_verifying_update),
     VERIFICATION_FAILED(R.string.verification_failed_notification),
     VERIFIED(R.string.download_completed_notification),
-    INSTALLING_RECOVERY(R.string.dialog_prepare_zip_message),
     INSTALLING(R.string.preparing_ota_first_boot),
     FINALIZING(R.string.finalizing_package),
     INSTALLATION_SUSPENDED(R.string.installation_suspended_notification),
@@ -52,7 +50,6 @@ data class UpdateOperationState(
 
     val isInstalling: Boolean
         get() = when (phase) {
-            UpdateOperationPhase.INSTALLING_RECOVERY,
             UpdateOperationPhase.INSTALLING,
             UpdateOperationPhase.FINALIZING,
             UpdateOperationPhase.INSTALLATION_SUSPENDED -> true
@@ -87,7 +84,6 @@ data class UpdateOperationState(
 
                 controller.isInstallingUpdate(downloadId) ->
                     when {
-                        !DeviceInfoUtils.isABDevice -> UpdateOperationPhase.INSTALLING_RECOVERY
                         status == UpdateStatus.INSTALLATION_SUSPENDED -> UpdateOperationPhase.INSTALLATION_SUSPENDED
                         update.isFinalizing -> UpdateOperationPhase.FINALIZING
                         else -> UpdateOperationPhase.INSTALLING

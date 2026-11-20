@@ -107,10 +107,6 @@ class UpdateItemStateMapper(
                 },
             )
 
-            UpdateOperationPhase.INSTALLING_RECOVERY -> ActionButtons(
-                primary = action(UpdateActionType.CANCEL_INSTALL),
-            )
-
             UpdateOperationPhase.INSTALLING,
             UpdateOperationPhase.FINALIZING -> ActionButtons(
                 primary = action(UpdateActionType.PAUSE_INSTALL),

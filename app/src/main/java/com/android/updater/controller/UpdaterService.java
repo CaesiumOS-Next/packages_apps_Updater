@@ -199,17 +199,11 @@ public class UpdaterService extends Service {
                 throw new IllegalArgumentException(update.getDownloadId() + " is not verified");
             }
             try {
-                if (canStreamUpdate || new OtaMetadataParser(update.getFile()).isABUpdate()) {
-                    ABUpdateInstaller installer = ABUpdateInstaller.getInstance(this,
-                            mUpdaterController, mUserPreferencesRepository);
-                    if (canStreamUpdate) {
-                        installer.installStreaming(downloadId);
-                    } else {
-                        installer.install(downloadId);
-                    }
+                ABUpdateInstaller installer = ABUpdateInstaller.getInstance(this,
+                        mUpdaterController, mUserPreferencesRepository);
+                if (canStreamUpdate) {
+                    installer.installStreaming(downloadId);
                 } else {
-                    UpdateInstaller installer = UpdateInstaller.getInstance(this,
-                            mUpdaterController);
                     installer.install(downloadId);
                 }
             } catch (IOException | ServiceSpecificException e) {
@@ -218,11 +212,7 @@ public class UpdaterService extends Service {
                 mUpdaterController.notifyUpdateChange(downloadId);
             }
         } else if (ACTION_INSTALL_STOP.equals(intent.getAction())) {
-            if (UpdateInstaller.isInstalling()) {
-                UpdateInstaller installer = UpdateInstaller.getInstance(this,
-                        mUpdaterController);
-                installer.cancel();
-            } else if (ABUpdateInstaller.isInstallingUpdate(this)) {
+            if (ABUpdateInstaller.isInstallingUpdate(this)) {
                 ABUpdateInstaller installer = ABUpdateInstaller.getInstance(this,
                         mUpdaterController, mUserPreferencesRepository);
                 installer.reconnect();
@@ -393,9 +383,7 @@ public class UpdaterService extends Service {
                 mNotificationBuilder.setSmallIcon(R.drawable.ic_notification);
                 mNotificationBuilder.setProgress(0, 0, false);
                 mNotificationStyle.setSummaryText(null);
-                String text = UpdateInstaller.isInstalling() ?
-                        getString(R.string.dialog_prepare_zip_message) :
-                        getString(R.string.installing_update);
+                String text = getString(R.string.installing_update);
                 mNotificationStyle.bigText(text);
                 mNotificationBuilder.setTicker(text);
                 mNotificationBuilder.setOngoing(true);
@@ -485,11 +473,9 @@ public class UpdaterService extends Service {
         mNotificationBuilder.setProgress(100, progress, false);
         String percent = NumberFormat.getPercentInstance().format(progress / 100.f);
         mNotificationStyle.setSummaryText(percent);
-        boolean notAB = UpdateInstaller.isInstalling();
-        mNotificationStyle.bigText(notAB ? getString(R.string.dialog_prepare_zip_message) :
-                update.isFinalizing() ?
-                        getString(R.string.finalizing_package) :
-                        getString(R.string.preparing_ota_first_boot));
+        mNotificationStyle.bigText(update.isFinalizing() ?
+                getString(R.string.finalizing_package) :
+                getString(R.string.preparing_ota_first_boot));
         mNotificationManager.notify(NOTIFICATION_ID, mNotificationBuilder.build());
     }
 

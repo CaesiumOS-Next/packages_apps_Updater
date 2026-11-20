@@ -38,8 +38,7 @@ object InstallUtils {
 
     @JvmStatic
     fun canStreamUpdate(update: Update, streamUpdatesEnabled: Boolean) =
-        DeviceInfoUtils.isABDevice &&
-                streamUpdatesEnabled &&
+        streamUpdatesEnabled &&
                 update.isAvailableOnline &&
                 update.hasPayloadFileRanges() &&
                 !update.hasFullyDownloadedPackage() &&

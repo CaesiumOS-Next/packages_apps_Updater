@@ -753,13 +753,11 @@ public class UpdaterController {
     }
 
     public boolean isInstallingUpdate() {
-        return UpdateInstaller.isInstalling() ||
-                ABUpdateInstaller.isInstallingUpdate(mContext);
+        return ABUpdateInstaller.isInstallingUpdate(mContext);
     }
 
     public boolean isInstallingUpdate(String downloadId) {
-        return UpdateInstaller.isInstalling(downloadId) ||
-                ABUpdateInstaller.isInstallingUpdate(mContext, downloadId);
+        return ABUpdateInstaller.isInstallingUpdate(mContext, downloadId);
     }
 
     public boolean isBusy() {

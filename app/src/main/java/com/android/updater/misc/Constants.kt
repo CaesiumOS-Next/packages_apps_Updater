@@ -27,8 +27,5 @@ object Constants {
     const val AB_PAYLOAD_PROPERTIES_PATH = "payload_properties.txt"
     const val OTA_METADATA_PB_PATH = "metadata.pb"
 
-    /**
-     * Miscellaneous - Legacy
-     */
-    const val UNCRYPT_FILE_EXT = ".uncrypt"
+
 }
