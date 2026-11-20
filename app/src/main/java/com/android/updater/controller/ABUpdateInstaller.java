@@ -189,20 +189,33 @@ class ABUpdateInstaller {
         }
 
         long offset;
+        long size;
         String[] headerKeyValuePairs;
         try {
             ZipFile zipFile = new ZipFile(file);
             offset = Utils.getZipEntryOffset(zipFile, Constants.AB_PAYLOAD_BIN_PATH);
+            ZipEntry payloadEntry = zipFile.getEntry(Constants.AB_PAYLOAD_BIN_PATH);
+            if (payloadEntry == null) {
+                throw new IllegalArgumentException("The given zip file does not contain " +
+                        Constants.AB_PAYLOAD_BIN_PATH);
+            }
+            size = payloadEntry.getSize();
             ZipEntry payloadPropEntry = zipFile.getEntry(Constants.AB_PAYLOAD_PROPERTIES_PATH);
+            if (payloadPropEntry == null) {
+                throw new IllegalArgumentException("The given zip file does not contain " +
+                        Constants.AB_PAYLOAD_PROPERTIES_PATH);
+            }
             try (InputStream is = zipFile.getInputStream(payloadPropEntry);
                  InputStreamReader isr = new InputStreamReader(is);
                  BufferedReader br = new BufferedReader(isr)) {
                 List<String> lines = new ArrayList<>();
                 for (String line; (line = br.readLine()) != null;) {
-                    lines.add(line);
+                    line = line.trim();
+                    if (!line.isEmpty()) {
+                        lines.add(line);
+                    }
                 }
-                headerKeyValuePairs = new String[lines.size()];
-                headerKeyValuePairs = lines.toArray(headerKeyValuePairs);
+                headerKeyValuePairs = lines.toArray(new String[0]);
             }
             zipFile.close();
         } catch (IOException | IllegalArgumentException e) {
@@ -213,7 +226,7 @@ class ABUpdateInstaller {
         }
 
         String zipFileUri = "file://" + file.getAbsolutePath();
-        applyUpdate(zipFileUri, offset, 0, headerKeyValuePairs);
+        applyUpdate(zipFileUri, offset, size, headerKeyValuePairs);
     }
 
     public void installStreaming(String downloadId) {
@@ -246,7 +259,15 @@ class ABUpdateInstaller {
             throws IOException {
         SingleRangeHttpFetcher fetcher = new SingleRangeHttpFetcher(downloadUrl);
         byte[] data = fetcher.download(offset, size);
-        return new String(data, StandardCharsets.UTF_8).split("\n");
+        String text = new String(data, StandardCharsets.UTF_8);
+        List<String> lines = new ArrayList<>();
+        for (String rawLine : text.split("\n")) {
+            String trimmed = rawLine.trim();
+            if (!trimmed.isEmpty()) {
+                lines.add(trimmed);
+            }
+        }
+        return lines.toArray(new String[0]);
     }
 
     private void applyUpdate(String url, long offset, long size,
