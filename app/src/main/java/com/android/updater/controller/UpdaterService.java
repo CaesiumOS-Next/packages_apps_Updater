@@ -206,7 +206,7 @@ public class UpdaterService extends Service {
                 } else {
                     installer.install(downloadId);
                 }
-            } catch (IOException | ServiceSpecificException e) {
+            } catch (Exception e) {
                 Log.e(TAG, "Could not install update", e);
                 mUpdaterController.markInstallationFailed(downloadId);
                 mUpdaterController.notifyUpdateChange(downloadId);
